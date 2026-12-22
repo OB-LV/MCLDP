@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftDispatch — 3-Pattern Courier &amp; Parcel Platform</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="apple-touch-icon" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ==================================================================== -->
+  <!-- TOP NAVBAR                                                           -->
+  <!-- ==================================================================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="assets/logo.svg" alt="SwiftDispatch logo" class="brand-logo-img" width="40" height="40" />
+        </div>
+        <div>
+          <span class="brand-name">SwiftDispatch</span>
+          <span class="brand-tagline">Factory · Decorator · State</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="SwiftDispatch Tabs">
+        <button
+          type="button"
+          class="nav-tab active"
+          role="tab"
+          aria-selected="true"
+          data-view="booking"
+        >
+          Customer Booking
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="tracker"
+        >
+          Live Tracker
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          role="tab"
+          aria-selected="false"
+          data-view="dispatcher"
+        >
+          Dispatcher Dashboard
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="telemetry-chip" title="In-flight parcels (Pending, PickedUp, InTransit)">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Active: <strong id="header-active-parcels">0</strong></span>
+        </div>
+        <div class="telemetry-chip" title="Total parcels stored in localStorage">
+          <span>Total: <strong id="header-total-parcels">0</strong></span>
+        </div>
+        <button
+          type="button"
+          id="reset-demo-btn"
+          class="btn btn-xs btn-ghost"
+          title="Restore the 3 default sample parcels (STD-, EXP-, FRT-)"
+        >
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================================================================== -->
+  <!-- MAIN APPLICATION TABS                                                -->
+  <!-- ==================================================================== -->
+  <main class="container main-content">
+    <!-- TAB 1: CUSTOMER BOOKING PORTAL -->
+    <section id="view-booking" class="view-section active" role="tabpanel" aria-label="Customer Booking Portal">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Creational (Factory Method) + Structural (Decorator)</span>
+          <h1>Customer Booking Portal</h1>
+          <p class="section-sub">
+            Choose a tier to instantiate a concrete <code>Parcel</code> via <code>ParcelFactory</code>, then toggle add-ons to wrap the live object in memory with <code>ShipmentDecorator</code> layers.
+          </p>
+        </div>
+      </div>
+
+      <div id="booking-confirmation" class="confirmation-banner" hidden></div>
+
+      <div class="booking-layout">
+        <!-- Left: Booking Form -->
+        <form id="booking-form" class="card" novalidate>
+          <div class="card-head">
+            <h2>Configure Shipment</h2>
+            <span class="pattern-pill">ParcelFactory</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="sender-name">Sender Name</label>
+              <input type="text" id="sender-name" placeholder="e.g., Clara Lin" required />
+            </div>
+            <div class="field">
+              <label for="receiver-name">Receiver Name</label>
+              <input type="text" id="receiver-name" placeholder="e.g., Horizon Biotech" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="parcel-weight">Weight (kg)</label>
+              <div class="unit-input">
+                <input type="number" id="parcel-weight" value="4.0" min="0.1" max="1000" step="0.1" required />
+                <span>kg</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="parcel-distance">Distance (km)</label>
+              <div class="unit-input">
+                <input type="number" id="parcel-distance" value="20" min="1" max="5000" step="1" required />
+                <span>km</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="delivery-tier">Delivery Tier <span class="muted-inline">(Factory Method: STD- / EXP- / FRT-)</span></label>
+            <select id="delivery-tier"></select>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label>Optional Add-ons <span class="muted-inline">(Decorator Pattern)</span></label>
+              <span class="pattern-pill pattern-pill-emerald">ShipmentDecorator</span>
+            </div>
+            <div id="addon-checkbox-grid" class="addon-grid"></div>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" id="book-btn" class="btn btn-primary btn-lg">Book Shipment</button>
+            <span class="footnote">
+              Calls <code>ParcelFactory.createParcel()</code>, applies selected decorators, and persists to <code>localStorage</code>.
+            </span>
+          </div>
+        </form>
+
+        <!-- Right: Live Quote + Active Decorator Stack -->
+        <aside class="card quote-card">
+          <div class="card-head">
+            <h2>Live Quote &amp; Decorator Stack</h2>
+            <div class="badge-pair">
+              <code id="quote-prefix-badge" class="prefix-badge">STD-xxxx</code>
+              <code id="quote-parcel-class" class="class-badge">StandardParcel</code>
+            </div>
+          </div>
+
+          <div class="quote-meta-grid">
+            <div>
+              <span class="micro-label">Tier SLA</span>
+              <strong id="quote-sla">2–3 Business Days</strong>
+            </div>
+            <div>
+              <span class="micro-label">Parcel Specs</span>
+              <strong id="quote-specs">4 kg · 20 km</strong>
+            </div>
+          </div>
+
+          <div class="live-formula-box">
+            <span class="micro-label">Factory Subclass Base Formula</span>
+            <code id="quote-formula">StandardParcel: ...</code>
+          </div>
+
+          <!-- Active Decorator Stack Visual -->
+          <div class="decorator-stack-section">
+            <span class="micro-label">Active Decorator Stack (Live Object Wrapping)</span>
+            <code id="decorator-signature" class="signature-code">StandardParcel</code>
+            <div id="decorator-stack-visual" class="decorator-stack-mount"></div>
+          </div>
+
+          <!-- Itemized Receipt -->
+          <div class="receipt-block">
+            <span class="micro-label">Itemized Breakdown</span>
+            <ul id="quote-line-items" class="receipt-list"></ul>
+
+            <div class="desc-summary">
+              <span class="micro-label">Polymorphic getDescription()</span>
+              <p id="quote-description">Standard Ground Parcel</p>
+            </div>
+
+            <div class="total-bar">
+              <span>Total Shipment Cost</span>
+              <strong id="quote-total-cost" class="total-figure">$0.00</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE PARCEL TRACKER -->
+    <section id="view-tracker" class="view-section" role="tabpanel" aria-label="Live Parcel Tracker" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">State-Driven Progress + Decorator Summary</span>
+          <h1>Live Parcel Tracker</h1>
+          <p class="section-sub">
+            Search by Tracking ID (<code>STD-</code>, <code>EXP-</code>, <code>FRT-</code>) or click any quick-select pill to inspect its live <code>ParcelState</code> progress and wrapper stack.
+          </p>
+        </div>
+      </div>
+
+      <div class="card tracker-bar-card">
+        <form id="tracker-search-form" class="tracker-search-row">
+          <input
+            type="text"
+            id="tracker-search-input"
+            placeholder="Enter Tracking ID (e.g., STD-4108, EXP-6382, FRT-8940)"
+            aria-label="Tracking ID"
+          />
+          <button type="submit" class="btn btn-primary">Track</button>
+        </form>
+
+        <div class="pills-row">
+          <span class="micro-label">Quick-Select Parcels</span>
+          <div id="tracker-parcel-pills" class="parcel-pills"></div>
+        </div>
+      </div>
+
+      <div id="tracker-empty-card" class="card empty-card" hidden>
+        <h3>No Matching Parcel Found</h3>
+        <p>Check the Tracking ID above or click any of the quick-select parcel pills.</p>
+      </div>
+
+      <div id="tracker-detail-grid" class="tracker-grid" hidden>
+        <div class="card">
+          <div class="tracker-header">
+            <div>
+              <div class="tracker-id-wrap">
+                <h2 id="track-parcel-id" class="mono-title">STD-0000</h2>
+                <button type="button" id="copy-parcel-id-btn" class="btn btn-xs btn-ghost">Copy ID</button>
+              </div>
+              <p id="track-route-title" class="route-heading"></p>
+              <p id="track-specs-line" class="muted-line"></p>
+            </div>
+            <span id="track-state-badge" class="poly-state-badge">Pending</span>
+          </div>
+
+          <div id="track-stepper-mount" class="stepper-section"></div>
+
+          <div class="history-block">
+            <h3>State Transition History</h3>
+            <ul id="track-history-list" class="timeline-list"></ul>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="card-head">
+            <h3>Factory &amp; Decorator Breakdown</h3>
+            <span class="pattern-pill pattern-pill-emerald">Wrapped Parcel</span>
+          </div>
+
+          <div class="live-formula-box">
+            <span class="micro-label">Base Parcel Formula</span>
+            <code id="track-formula"></code>
+          </div>
+
+          <div class="decorator-stack-section">
+            <span class="micro-label">Decorated Object Signature</span>
+            <code id="track-wrapper-signature" class="signature-code"></code>
+            <div id="track-decorator-stack" class="decorator-stack-mount"></div>
+          </div>
+
+          <div class="total-bar">
+            <span>Total Billed</span>
+            <strong id="track-total-billed" class="total-figure">$0.00</strong>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: DISPATCHER DASHBOARD -->
+    <section id="view-dispatcher" class="view-section" role="tabpanel" aria-label="Dispatcher Dashboard" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Behavioral Pattern · Polymorphic State Controls</span>
+          <h1>Dispatcher Dashboard</h1>
+          <p class="section-sub">
+            Action buttons are rendered directly from <code>parcel.state.getAllowedActions()</code>. Click <strong>Test Illegal Action</strong> to verify that the active State class blocks forbidden transitions.
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip">
+        <div class="card kpi-tile">
+          <span class="micro-label">Total Parcels</span>
+          <strong id="kpi-total" class="kpi-num">0</strong>
+        </div>
+        <div class="card kpi-tile">
+          <span class="micro-label">Active In-Flight</span>
+          <strong id="kpi-active" class="kpi-num text-cyan">0</strong>
+        </div>
+        <div class="card kpi-tile">
+          <span class="micro-label">Delivered</span>
+          <strong id="kpi-delivered" class="kpi-num text-emerald">0</strong>
+        </div>
+        <div class="card kpi-tile">
+          <span class="micro-label">Active Revenue</span>
+          <strong id="kpi-revenue" class="kpi-num">$0.00</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar-row">
+          <div class="filter-group" role="group" aria-label="Filter parcels by state">
+            <button type="button" class="mini-pill state-filter-pill active" data-state-filter="ALL">All</button>
+            <button type="button" class="mini-pill state-filter-pill" data-state-filter="Pending">Pending</button>
+            <button type="button" class="mini-pill state-filter-pill" data-state-filter="PickedUp">PickedUp</button>
+            <button type="button" class="mini-pill state-filter-pill" data-state-filter="InTransit">InTransit</button>
+            <button type="button" class="mini-pill state-filter-pill" data-state-filter="Delivered">Delivered</button>
+            <button type="button" class="mini-pill state-filter-pill" data-state-filter="Cancelled">Cancelled</button>
+          </div>
+          <input
+            type="search"
+            id="dispatcher-search"
+            class="search-compact"
+            placeholder="Filter ID, sender, class, state..."
+            aria-label="Search parcels"
+          />
+        </div>
+
+        <div id="dispatcher-cards-grid" class="dispatch-cards-stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div style="background:#f43f5e;color:#fff;padding:12px 20px;font:600 14px sans-serif;text-align:center">' +
+        'SwiftDispatch must be served over HTTP (ES modules are blocked on file://). ' +
+        'Run <code>python -m http.server 8000</code> in this folder, then open http://localhost:8000</div>');
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

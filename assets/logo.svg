@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="sd-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="sd-accent" x1="12" y1="12" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="55%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="sd-top" x1="20" y1="14" x2="48" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Badge Container -->
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#sd-bg)" stroke="url(#sd-accent)" stroke-width="2.5" />
+
+  <!-- Speed Motion Streaks -->
+  <path d="M11 26H19" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+  <path d="M9 33H17" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+  <path d="M12 40H18" stroke="#10b981" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+
+  <!-- Stylized Isometric Speed-Parcel Cube -->
+  <!-- Top face -->
+  <polygon points="36,15 51,23 36,31 21,23" fill="url(#sd-top)" />
+  <!-- Left face -->
+  <polygon points="21,25 35,32.5 35,48.5 21,41" fill="#06b6d4" opacity="0.92" />
+  <!-- Right face with forward chevron cutout vibe -->
+  <polygon points="51,25 37,32.5 37,48.5 51,41" fill="#10b981" />
+
+  <!-- Forward Dispatch Arrow Highlight on Top Face -->
+  <path d="M31 23H40M37.5 19.5L41 23L37.5 26.5" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
